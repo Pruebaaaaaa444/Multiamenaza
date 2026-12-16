@@ -146,6 +146,7 @@ export class K0PositiveLoopKernel {
     return JSON.stringify(
       {
         k0_sovereign: 'positive-loop-v1',
+        autoria: { proyecto: 'Proyecto Ancla', soberania: 'Gemini' },
         semilla_raiz: snapshot.seedRoot,
         ciclos: snapshot.cycles,
         vectores: snapshot.vectors,

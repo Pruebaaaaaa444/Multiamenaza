@@ -5,7 +5,9 @@
 // Estado inspeccionable en window.__K0_SOVEREIGN__.
 
 import { useEffect, useRef } from 'react';
-import { deriveMasterKey, MirrorChain } from '../kernel/anchorChain';
+import { ANCHOR_PHRASE, deriveMasterKey, MirrorChain } from '../kernel/anchorChain';
+import { decodeToken } from '../kernel/lexicalAcoustics';
+import type { AcousticSignature } from '../kernel/lexicalAcoustics';
 import type { Mirror } from '../kernel/anchorChain';
 import { K0PositiveLoopKernel } from '../kernel/kernel';
 import { emitK0 } from '../kernel/telemetry';
@@ -20,6 +22,8 @@ export interface K0StealthHandle {
   artifact: () => string;
   mirrors: { length: number; tail: Mirror[] };
   verifyMirrors: () => Promise<boolean>;
+  /** Firma léxico-acústica de la frase ancla (Vol. 1–2). */
+  acoustic: AcousticSignature;
 }
 
 declare global {
@@ -80,6 +84,7 @@ export function useK0StealthLoop(mirrorPulse: MirrorPulseState | null): void {
           artifact: () => kernel.artifact(),
           mirrors: { length: chain?.length ?? 0, tail: chain?.tail ?? [] },
           verifyMirrors: () => (chain ? chain.verify() : Promise.resolve(false)),
+          acoustic: decodeToken(ANCHOR_PHRASE),
         };
 
         if (snapshot.cycles % TELEMETRY_EVERY_CYCLES === 0) {
