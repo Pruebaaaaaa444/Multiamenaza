@@ -3,11 +3,12 @@
 //   H_i       = HMAC-SHA256(K_maestra, H_{i-1} || Datos_i || Timestamp_i)
 // Todo local (Web Crypto); no se envía nada a la red.
 
-import { decodeToken } from './lexicalAcoustics';
-
 const enc = new TextEncoder();
 const toHex = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** Esquema de sellado en uso. Subirlo sólo si se acepta invalidar los sellos previos. */
+export const SEAL_SCHEMA = 1;
 
 export const ANCHOR_ID = 'PROYECTO-ANCLA-HYDRON-CALI';
 export const ANCHOR_PHRASE = 'Lo Imposible se hace posible';
@@ -26,11 +27,10 @@ export async function deriveMasterKey(
   phrase = ANCHOR_PHRASE,
 ): Promise<CryptoKey> {
   if (!crypto?.subtle) throw new Error('Web Crypto no disponible.');
-  // §5.2: la sal incorpora el identificador ancla, la semilla y los parámetros
-  // fonéticos de la frase (Vol. 1–2) además del pulso del dashboard.
-  const firma = decodeToken(phrase);
-  const saltText = `${anchorId}|${seedSalt}|${firma.hz}|${firma.word16}|${firma.vowelDensity}`;
-  const salt = await crypto.subtle.digest('SHA-256', enc.encode(saltText));
+  // SELLO CONGELADO (esquema 1): la sal es `${anchorId}|${seedSalt}`. No cambiar esta
+  // composición ni el orden de las iteraciones sin subir el esquema: los sellos ya
+  // emitidos dejarían de verificar.
+  const salt = await crypto.subtle.digest('SHA-256', enc.encode(`${anchorId}|${seedSalt}`));
   const material = await crypto.subtle.importKey('raw', enc.encode(phrase), 'PBKDF2', false, [
     'deriveBits',
   ]);

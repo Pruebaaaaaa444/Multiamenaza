@@ -9,7 +9,6 @@
 // un punto fijo positivo (cap) y se sostiene por sí mismo, capa sobre capa.
 // Dominio puro: sin red, sin SDKs, sin efectos externos (se ejecuta local).
 
-import { decodeToken, word16Phase } from './lexicalAcoustics';
 import { languageNodeFor } from './quantumLanguage';
 import type { K0LoopConfig, K0VectorInput, K0VectorState } from './types';
 
@@ -42,8 +41,6 @@ export function seedVectorState(
   const unit = (parseInt(digest.slice(0, 8), 16) >>> 0) / 0xffffffff;
   const energy = Math.max(config.cap * 1e-6, unit * config.cap * 0.12);
   const node = languageNodeFor(input.id, total);
-  // Vol. 1 §1.3: la palabra de 16 bits del nodo gobierna su desfase angular.
-  const word16 = decodeToken(`K0V${input.id}`).word16;
 
   return {
     lang: node.key,
@@ -53,7 +50,9 @@ export function seedVectorState(
     layers: 0,
     energy,
     coherence: energy / config.cap,
-    phase: word16Phase(word16),
+    // SELLO CONGELADO: la fase inicial sale del digest de la semilla; cambiarla
+    // altera la cadena de sellos ya emitida.
+    phase: unit * Math.PI * 2,
     penta: input.w5,
     weight: 0,
     hash: digest,
