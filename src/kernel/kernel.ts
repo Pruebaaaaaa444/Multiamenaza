@@ -51,7 +51,9 @@ export class K0PositiveLoopKernel {
 
     this.signature = signature;
     this.inputs = vectors.map((v) => ({ id: v.id, x: v.x, y: v.y, z: v.z, w5: v.w5 }));
-    this.states = this.inputs.map((v) => seedVectorState(v, this.seedRoot, this.config));
+    this.states = this.inputs.map((v) =>
+      seedVectorState(v, this.seedRoot, this.config, this.inputs.length),
+    );
     this.cycles = 0;
     this.chain = [];
     emitK0(

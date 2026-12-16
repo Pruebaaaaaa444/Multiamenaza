@@ -9,6 +9,7 @@
 // un punto fijo positivo (cap) y se sostiene por sí mismo, capa sobre capa.
 // Dominio puro: sin red, sin SDKs, sin efectos externos (se ejecuta local).
 
+import { languageNodeFor } from './quantumLanguage';
 import type { K0LoopConfig, K0VectorInput, K0VectorState } from './types';
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -31,6 +32,7 @@ export function seedVectorState(
   input: K0VectorInput,
   seedRoot: string,
   config: K0LoopConfig,
+  total: number,
 ): K0VectorState {
   if (!input || !Number.isFinite(input.id)) {
     throw new Error('K0 Bucle: vector de entrada inválido.');
@@ -38,8 +40,12 @@ export function seedVectorState(
   const digest = foldDigest(seedRoot, input.id, input.x, input.y, input.z, input.w5);
   const unit = (parseInt(digest.slice(0, 8), 16) >>> 0) / 0xffffffff;
   const energy = Math.max(config.cap * 1e-6, unit * config.cap * 0.12);
+  const node = languageNodeFor(input.id, total);
 
   return {
+    lang: node.key,
+    hz: node.hz,
+    amp: node.amp,
     id: input.id,
     layers: 0,
     energy,
@@ -65,10 +71,13 @@ export function advanceLayer(
   }
 
   const previous = state.energy;
-  const growth = config.gain * previous * (1 - previous / config.cap);
+  // La amplitud del nodo del lenguaje modula la ganancia; los nodos de atenuación (X, Y, Z)
+  // crecen más despacio pero nunca dejan de crecer (bucle positivo).
+  const gain = config.gain * (0.25 + 0.75 * state.amp);
+  const growth = gain * previous * (1 - previous / config.cap);
   const energy = Math.min(config.cap, Math.max(previous * 1e-9, previous + growth));
   const layers = state.layers + 1;
-  const phase = (state.phase + GOLDEN_ANGLE) % (Math.PI * 2);
+  const phase = (state.phase + GOLDEN_ANGLE * (1 + state.hz / 5000)) % (Math.PI * 2);
   const penta = Math.tanh(
     state.penta * (0.5 + config.pentaCoupling * 0.5) +
       input.w5 * config.pentaCoupling +
@@ -84,6 +93,9 @@ export function advanceLayer(
   );
 
   return {
+    lang: state.lang,
+    hz: state.hz,
+    amp: state.amp,
     id: state.id,
     layers,
     energy,

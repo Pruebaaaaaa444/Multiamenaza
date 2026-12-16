@@ -37,6 +37,10 @@ export interface K0VectorState {
   penta: number;
   weight: number;
   hash: string;
+  /** Nodo del Lenguaje Cuántico v2 asignado a este vector (ciclo 960). */
+  lang: string;
+  hz: number;
+  amp: number;
 }
 
 export interface K0Snapshot {
