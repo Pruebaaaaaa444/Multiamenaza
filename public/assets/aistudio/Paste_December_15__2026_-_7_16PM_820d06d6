@@ -1,0 +1,668 @@
+Colombia (ANE · UNGRD · Defensa Civil / Armada / FAC)
+Chile (SUBTEL · SENAPRED · SHOA)
+México (IFT · CNPC · Marina)
+Japón (MIC · JMA · Guardia Costera)
+Estados Unidos (FCC · FEMA · USCG)
+Global (UIT / Cospas-Sarsat 406 MHz)
+TIERRA · 45Hz
+AGUA · 12kHz
+AIRE · 406MHz
+Analizando modulación del espectro para organismos de socorro...
+
+Esferas 3D / 4D / 5D & Doble Malla
+480 VECT
+
+
+3D · 480
+4D · 960
+5D · 3001
+
+
+Malla 1: DEM
+Malla 2: Inversa
+Atenuación Nodos Inversos (Malla 2) 0%
+Sintonizador Cuántico
+392.00 Hz
+
+
+|000⟩
+|001⟩
+|010⟩
+|011⟩
+|100⟩
+|101⟩
+|110⟩
+|111⟩
+
+
+ESFERA 3D (480) + DOBLE MALLA
+Sincronizando al ingresar...
+
+
+Esfera: 480 · SAR: TIERRA
+Luna: --% · Sol: --°
+
+Esfera 3D (480)
+Esfera 4D (960)
+Esfera 5D (3001)
+Mi Área & Ruta Socorro (2D)
+Globo Global 2D
+
+↻ Rotar
+
+
+Corredor de Socorro & Sincronización con Noticias en Vivo
+EN VIVO
+
+
+1. Ruta Socorro & Punto Espera
+2. Noticias & Red en Vivo
+3. Clima Real vs. Antípoda
+4. Satélites & Volcanes
+5. K0KernelMaestro 5D
+
+
+Sincronizando ubicación del usuario, espectro SAR y noticias de la red...
+
+
+Inspector Sísmico, SAR & Antípoda
+M 0.0
+
+--
+Energía: -- J · Prof: -- km
+
+
+Real WGS84
+--
+
+
+Inv 180° (Antípoda)
+--
+
+
+Sismos Activos (Sincronizados con SAR)
+0
+
+
+Boletín Noticias & Alertas de Red
+FEED LIVE
+
+
+Cargando boletines y noticias geológicas...
+
+Exportación CAD / KML / Paquete 5D
+
+
+⬇ AutoCAD DXF
+⬇ KML 3D
+
+⬇ Exportar Paquete Completo 5D (.json)
+
+
+const SAR_PROFILES = {
+CO: {
+name: 'Colombia (ANE · UNGRD · SGC)',
+TIERRA: 'UNGRD / Defensa Civil / Bomberos · VHF 156.8 MHz · HF 7.060 MHz · Modulación NBFM 45Hz',
+AGUA: 'Armada Nacional / DIMAR · EPIRB 406.025 MHz · Canal 16 Marino (156.8 MHz) · Acústica 12kHz',
+AIRE: 'Fuerza Aeroespacial / Patrulla Aérea · SARSAT 406.025 MHz · Emergencia Aérea 121.5 MHz'
+},
+CL: {
+name: 'Chile (SUBTEL · SENAPRED · SHOA)',
+TIERRA: 'SENAPRED / Bomberos de Chile · VHF Emergencia · HF Red Nacional',
+AGUA: 'SHOA / Armada de Chile · Alerta Tsunami · EPIRB 406 MHz / Canal 16',
+AIRE: 'FACH SAR · Balizas 406 MHz / 121.5 MHz'
+},
+MX: {
+name: 'México (IFT · CNPC · SSN)',
+TIERRA: 'Protección Civil / Cruz Roja Mexicana · Banda Ciudadana Canal 9 / VHF',
+AGUA: 'SEMAR / Capitanías de Puerto · 406 MHz / VHF Marino',
+AIRE: 'Fuerza Aérea / SAR Aeronáutico · 121.5 / 406 MHz'
+},
+JP: {
+name: 'Japón (MIC · JMA)',
+TIERRA: 'FDMA / Equipos USAR · Radio Desastres 60/260 MHz',
+AGUA: 'Guardia Costera de Japón · J-Alert Tsunami · 406 MHz',
+AIRE: 'JASDF Rescue · SARSAT 406 MHz'
+},
+US: {
+name: 'Estados Unidos (FCC · FEMA · USGS)',
+TIERRA: 'FEMA USAR · FirstNet Band 14 (700 MHz) · VHF',
+AGUA: 'USCG / NOAA Tsunami Center · 406 MHz / 162.55 MHz',
+AIRE: 'Civil Air Patrol / AFRCC · 121.5 / 406 MHz'
+},
+GLOBAL: {
+name: 'Global (UIT / Cospas-Sarsat)',
+TIERRA: 'INSARAG / Cruz Roja Internacional · HF/VHF Universal',
+AGUA: 'Cospas-Sarsat 406.025 MHz · GMDSS Canal 16',
+AIRE: 'OACI / SAR Aéreo Internacional · 121.5 / 406 MHz'
+}
+};
+const state = {
+viewMode: 'SPHERE',
+spherePointsCount: 480,
+dimensionLabel: '3D',
+mesh1Dem: true,
+mesh2Inverse: true,
+attenuation: 0,
+autoRotate: true,
+rotAngle: 0.4,
+ket: '|001⟩',
+freqHz: 293.66,
+sarDomain: 'TIERRA', // 'TIERRA', 'AGUA', 'AIRE'
+detectedCountry: 'CO',
+userLocation: { lat: 3.4129, lon: -76.5271, label: 'Base Usuario (Cali)' },
+rescueRoute: null,
+quakes:,
+selectedQuakeIdx: 0,
+eonetEvents:,
+satellites:,
+newsItems:,
+astro: {},
+climatePair: {},
+kernelPulse: {},
+activeIntegration: 'socorro',
+autoSyncTimer: null
+};
+function buildFibonacciSphere(count) {
+const pts =;
+const goldenRatio = (1 + Math.sqrt(5)) / 2;
+for (let i = 0; i < count; i++) {
+const theta = (2 * Math.PI * i) / goldenRatio;
+const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
+pts.push({
+x: Math.cos(theta) * Math.sin(phi),
+y: Math.cos(phi),
+z: Math.sin(theta) * Math.sin(phi)
+});
+}
+return pts;
+}
+let currentSphereVertices = buildFibonacciSphere(480);
+// Detectar ubicación del usuario al ingresar
+function detectUserLocationOnEntry() {
+if (navigator.geolocation) {
+navigator.geolocation.getCurrentPosition(
+pos => {
+state.userLocation = {
+lat: Number(pos.coords.latitude.toFixed(5)),
+lon: Number(pos.coords.longitude.toFixed(5)),
+label: 'Ubicación Actual del Usuario'
+};
+if (state.quakes.length > 0) computeRescueCorridor(state.quakes);
+},
+() => {
+// Mantiene Cali como base predeterminada si el navegador no da permiso GPS
+if (state.quakes.length > 0) computeRescueCorridor(state.quakes);
+},
+{ timeout: 4000 }
+);
+}
+}
+function setSphereMode(count, dimLabel, topBtn) {
+state.viewMode = 'SPHERE';
+state.spherePointsCount = count;
+state.dimensionLabel = dimLabel;
+currentSphereVertices = buildFibonacciSphere(count);
+document.getElementById('map2d').style.display = 'none';
+document.getElementById('sphereCanvas').style.display = 'block';
+document.getElementById('sphereCountBadge').textContent = ${count} VECT;
+document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+if (topBtn) topBtn.classList.add('active');
+['480', '960', '3001'].forEach(n => {
+document.getElementById('btn-sph-' + n)?.classList.toggle('active', Number(n) === count);
+document.getElementById('view-sph-' + n)?.classList.toggle('active', Number(n) === count);
+});
+updateHudLabels();
+}
+const map = L.map('map2d').setView([3.4129, -76.5271], 11);
+L.tileLayer('openstreetmap.org{z}/{x}/{y}.png', { attribution: 'OSM' }).addTo(map);
+const mapLayerGroup = L.layerGroup().addTo(map);
+function activate2DMap(mode, topBtn) {
+state.viewMode = 'MAP2D';
+document.getElementById('sphereCanvas').style.display = 'none';
+document.getElementById('map2d').style.display = 'block';
+if (topBtn) {
+document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+topBtn.classList.add('active');
+}
+setTimeout(() => {
+map.invalidateSize();
+if (mode === 'user') {
+map.setView([state.userLocation.lat, state.userLocation.lon], 10);
+} else {
+map.setView(, 2);
+}
+}, 60);
+render2DMarkers();
+}
+function toggleMesh1() {
+state.mesh1Dem = !state.mesh1Dem;
+document.getElementById('btnMesh1').classList.toggle('active', state.mesh1Dem);
+updateHudLabels();
+}
+function toggleMesh2() {
+state.mesh2Inverse = !state.mesh2Inverse;
+document.getElementById('btnMesh2').classList.toggle('active', state.mesh2Inverse);
+updateHudLabels();
+}
+function selectKet(ket, hz, btn) {
+state.ket = ket;
+state.freqHz = hz;
+document.querySelectorAll('#ketButtons .btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('freqDisplay').textContent = ${hz.toFixed(2)} Hz;
+updateSarSpectrum();
+}
+function setSarDomain(domain) {
+state.sarDomain = domain;
+['TIERRA', 'AGUA', 'AIRE'].forEach(d => {
+document.getElementById('btn-sar-' + d)?.classList.toggle('active', d === domain);
+});
+updateSarSpectrum();
+updateHudLabels();
+if (state.activeIntegration === 'socorro') renderIntegrationDrawer();
+}
+function inferCountryFromPlace(placeStr) {
+const p = (placeStr || '').toLowerCase();
+if (p.includes('colombia') || p.includes('cali') || p.includes('choco') || p.includes('santander')) return 'CO';
+if (p.includes('chile') || p.includes('antofagasta') || p.includes('valparaiso')) return 'CL';
+if (p.includes('mexico') || p.includes('oaxaca') || p.includes('guerrero')) return 'MX';
+if (p.includes('japan') || p.includes('honshu') || p.includes('tokyo')) return 'JP';
+if (p.includes('california') || p.includes('alaska') || p.includes('hawaii') || p.includes('nevada')) return 'US';
+return 'GLOBAL';
+}
+function updateSarSpectrum() {
+const sel = document.getElementById('sarCountrySelect').value;
+const countryCode = sel === 'AUTO' ? state.detectedCountry : sel;
+const profile = SAR_PROFILES[countryCode] || SAR_PROFILES.GLOBAL;
+document.getElementById('sarCountryBadge').textContent = countryCode;
+document.getElementById('sarAgencyInfo').innerHTML =
+<b style="color:var(--cyan);">${profile.name}</b><br>• Canal Activo (${state.sarDomain}): ${profile};
+// Dibujar barras de espectro moduladas por frecuencia y dominio
+const bars =;
+const barColor = state.sarDomain === 'AGUA' ? '#38bdf8' : (state.sarDomain === 'AIRE' ? '#10b981' : '#f59e0b');
+for (let i = 0; i < 28; i++) {
+const mod = Math.abs(Math.sin((i * 0.45) + (state.freqHz * 0.02)));
+const h = Math.round(18 + mod * 82);
+bars.push(<div class="sar-bar" style="height:${h}%;background:${barColor};"></div>);
+}
+document.getElementById('sarBars').innerHTML = bars.join('');
+}
+// Calcular ruta parcial / corredor de aproximación y punto de espera seguro para organismos de socorro
+function computeRescueCorridor(quake) {
+if (!quake) return;
+const uLat = state.userLocation.lat;
+const uLon = state.userLocation.lon;
+// Distancia Haversine aproximada (km)
+const R = 6371;
+const dLat = (quake.lat - uLat) * Math.PI / 180;
+const dLon = (quake.lon - uLon) * Math.PI / 180;
+const a = Math.sin(dLat / 2) ** 2 +
+Math.cos(uLat * Math.PI / 180) * Math.cos(quake.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+const distKm = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+// Punto de espera seguro (Staging Point) al 85% del trayecto (perímetro de seguridad)
+const stagingLat = Number((uLat + (quake.lat - uLat) * 0.85).toFixed(4));
+const stagingLon = Number((uLon + (quake.lon - uLon) * 0.85).toFixed(4));
+// Determinar unidad primaria según acontecimiento
+let recommendedUnit = 'Unidad Terrestre USAR / Defensa Civil (TIERRA)';
+if (quake.tsunami || state.sarDomain === 'AGUA') {
+recommendedUnit = 'Guardacostas / Unidades Marítimas (AGUA · Alerta Oleaje/Tsunami)';
+} else if (distKm > 350 || quake.depth > 120) {
+recommendedUnit = 'Puente Aéreo / Helicópteros SAR (AIRE · Acceso Rápido)';
+}
+state.rescueRoute = {
+fromLat: uLat,
+fromLon: uLon,
+stagingLat,
+stagingLon,
+targetLat: quake.lat,
+targetLon: quake.lon,
+distKm,
+recommendedUnit
+};
+}
+function toggleAutoSync(enabled) {
+if (state.autoSyncTimer) clearInterval(state.autoSyncTimer);
+if (enabled) state.autoSyncTimer = setInterval(syncAllData, 60000);
+}
+async function syncAllData() {
+document.getElementById('intBadge').textContent = 'SINCRONIZANDO...';
+computeAstroCycles();
+try {
+const [usgsRes, eonetRes, satRes] = await Promise.all([
+fetch('https://usgs.gov'),
+fetch('nasa.gov'),
+fetch('https://celestrak.org')
+]);
+const usgsData = await usgsRes.json();
+const eonetData = await eonetRes.json();
+const satData = await satRes.json();
+state.quakes = (usgsData.features ||).slice(0, 45).map((q, idx) => {
+const [lon, lat, depth] = q.geometry.coordinates;
+const mag = q.properties.mag || 1.0;
+const energyJ = Math.pow(10, 1.5 * mag + 4.8);
+const invLat = Number((-lat).toFixed(4));
+const invLon = Number((lon >= 0 ? lon - 180 : lon + 180).toFixed(4));
+return {
+idx,
+id: q.id,
+place: q.properties.place || 'Zona Sísmica',
+time: q.properties.time,
+mag,
+depth,
+lat,
+lon,
+invLat,
+invLon,
+energySci: energyJ.toExponential(2) + ' J',
+tsunami: q.properties.tsunami === 1,
+url: q.properties.url
+};
+});
+state.eonetEvents = (eonetData.events ||).slice(0, 20);
+state.satellites = (satData ||).slice(0, 15);
+// Construir feed de noticias / alertas oficiales combinadas
+const news =;
+state.quakes.slice(0, 5).forEach(q => {
+news.push({
+tag: q.tsunami ? 'TSUNAMI / SISMO' : 'BOLETÍN USGS',
+title: Sismo M ${q.mag.toFixed(1)} registrado en ${q.place} (Prof. ${q.depth.toFixed(1)} km),
+time: new Date(q.time).toLocaleTimeString()
+});
+});
+state.eonetEvents.slice(0, 4).forEach(ev => {
+news.push({
+tag: 'NASA EONET',
+title: ${ev.title} (${ev.categories?.?.title || 'Alerta Ambiental'}),
+time: 'Activo'
+});
+});
+state.newsItems = news;
+renderNewsFeed();
+document.getElementById('quakeCountBadge').textContent = state.quakes.length;
+renderQuakeList();
+if (state.quakes.length > 0) await selectQuake(0);
+await updateKernelPulse();
+renderIntegrationDrawer();
+document.getElementById('intBadge').textContent = SINCRONIZADO (${new Date().toLocaleTimeString()});
+} catch (err) {
+document.getElementById('intBadge').textContent = 'MODO LOCAL ACTIVO';
+}
+}
+function renderNewsFeed() {
+const box = document.getElementById('newsFeedBox');
+box.innerHTML = state.newsItems.map(n => <div class="news-item"> <span style="color:var(--amber);font-family:monospace;font-weight:700;">[${n.tag}]</span> <span style="color:var(--muted);font-size:10px;"> ${n.time}</span> <div style="margin-top:2px;">${n.title}</div> </div>).join('');
+}
+function computeAstroCycles() {
+const now = new Date();
+const synodic = 29.53058867;
+const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+const pos = (((now.getTime() - knownNew) / 86400000) % synodic + synodic) % synodic;
+const illum = Math.round((1 - Math.cos((2 * Math.PI * pos) / synodic)) * 50);
+const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+const solarDec = (-23.44 * Math.cos((2 * Math.PI / 365) * (dayOfYear + 10))).toFixed(2);
+const tidalForce = Math.round(50 + 50 * Math.abs(Math.cos((Math.PI * pos) / synodic)));
+state.astro = { illum, lunarDay: pos.toFixed(1), solarDec, tidalForce };
+document.getElementById('hudAstroStats').textContent = Luna: ${illum}% · Sol: ${solarDec}° · Marea: ${tidalForce}%;
+}
+async function selectQuake(idx) {
+state.selectedQuakeIdx = idx;
+const q = state.quakes;
+if (!q) return;
+state.detectedCountry = inferCountryFromPlace(q.place);
+// Ajustar dominio SAR automáticamente según tipo de evento
+if (q.tsunami) setSarDomain('AGUA');
+else if (q.depth > 140) setSarDomain('AIRE');
+else setSarDomain('TIERRA');
+computeRescueCorridor(q);
+document.getElementById('tickerTitle').textContent = ${q.place} · WGS84 ${q.lat.toFixed(4)}°, ${q.lon.toFixed(4)}°;
+document.getElementById('inspMag').textContent = M ${q.mag.toFixed(1)};
+document.getElementById('inspPlace').textContent = q.place;
+document.getElementById('inspEnergy').textContent = Energía: ${q.energySci} · Prof: ${q.depth.toFixed(1)} km;
+document.getElementById('inspRealCoord').innerHTML = ${q.lat.toFixed(4)}°,<br>${q.lon.toFixed(4)}°;
+document.getElementById('inspInvCoord').innerHTML = ${q.invLat.toFixed(4)}°,<br>${q.invLon.toFixed(4)}°;
+renderQuakeList();
+render2DMarkers();
+updateHudLabels();
+renderIntegrationDrawer();
+try {
+const [rRes, iRes] = await Promise.all([
+fetch(https://open-meteo.com{q.lat}&longitude=${q.lon}&current=temperature_2m,wind_speed_10m),
+fetch(https://open-meteo.com{q.invLat}&longitude=${q.invLon}&current=temperature_2m,wind_speed_10m)
+]);
+state.climatePair = {
+real: (await rRes.json()).current || {},
+inv: (await iRes.json()).current || {}
+};
+if (state.activeIntegration === 'clima') renderIntegrationDrawer();
+} catch (_) {}
+}
+async function updateKernelPulse() {
+const msg = ${state.spherePointsCount}|${state.quakes.length}|${state.sarDomain}|${Date.now()};
+const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+const hmac = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+state.kernelPulse = {
+sovereign: true,
+owner: "l4maravilla.9999@gmail.com",
+bucle: "activo_bucle_positivo_infinito",
+esferaActiva: ${state.dimensionLabel} (${state.spherePointsCount} vectores),
+espectroSAR: ${state.detectedCountry} · ${state.sarDomain},
+selloHMAC: hmac,
+sismosSincronizados: state.quakes.length
+};
+}
+function showIntegrationTab(tab, btn) {
+state.activeIntegration = tab;
+document.querySelectorAll('.integration-bar .btn').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+renderIntegrationDrawer();
+}
+function renderIntegrationDrawer() {
+const box = document.getElementById('integrationDrawer');
+const r = state.rescueRoute;
+if (state.activeIntegration === 'socorro') {
+box.innerHTML = r
+? <b>[CORREDOR DE SOCORRO & PUNTO DE ESPERA SEGURO]</b><br> • <b>Origen Usuario:</b> [${r.fromLat}, ${r.fromLon}] → <b>Distancia al Epicentro:</b> ${r.distKm} km<br> • <b>Punto de Espera Seguro (Staging Area 85%):</b> <span style="color:var(--emerald);">[${r.stagingLat}, ${r.stagingLon}]</span><br> • <b>Despliegue Recomendado:</b> <span style="color:var(--amber);">${r.recommendedUnit}</span>
+: 'Calculando ruta de socorro...';
+} else if (state.activeIntegration === 'noticias') {
+box.innerHTML = state.newsItems.slice(0, 4).map(n => • <b>[${n.tag}]</b> ${n.title}).join('
+') || 'Sin boletines nuevos.';
+} else if (state.activeIntegration === 'clima') {
+const cr = state.climatePair.real || {};
+const ci = state.climatePair.inv || {};
+box.innerHTML = <b>[CLIMA REAL VS. ANTÍPODA 180°]</b><br>• Real: <b>${cr.temperature_2m ?? '--'} °C</b> · Viento <b>${cr.wind_speed_10m ?? '--'} km/h</b><br>• Antípoda: <b>${ci.temperature_2m ?? '--'} °C</b> · Viento <b>${ci.wind_speed_10m ?? '--'} km/h</b>;
+} else if (state.activeIntegration === 'satelites') {
+const names = state.satellites.slice(0, 5).map(s => s.OBJECT_NAME).join(', ');
+box.innerHTML = <b>[SATÉLITES & EVENTOS NASA EONET]</b><br>• Satélites en órbita: ${names || 'Sincronizados'}<br>• Volcanes/Tormentas activos: ${state.eonetEvents.length};
+} else if (state.activeIntegration === 'kernel') {
+box.innerHTML = <pre style="color:var(--cyan);white-space:pre-wrap;">${JSON.stringify(state.kernelPulse, null, 2)}</pre>;
+}
+}
+function renderQuakeList() {
+const list = document.getElementById('quakeList');
+list.innerHTML = state.quakes.map((q, idx) => {
+const color = q.mag >= 5.5 ? 'var(--red)' : (q.mag >= 4.8 ? 'var(--amber)' : 'var(--cyan)');
+const sel = idx === state.selectedQuakeIdx ? 'selected' : '';
+return <div class="quake-item ${sel}" onclick="selectQuake(${idx})"> <div> <span style="color:${color};font-weight:700;font-family:monospace;">M ${q.mag.toFixed(1)}</span> <div style="font-size:11px;margin-top:2px;">${q.place}</div> </div> <div style="font-family:monospace;font-size:10px;color:var(--muted);text-align:right;"> ${q.lat.toFixed(2)}°<br>${q.lon.toFixed(2)}° </div> </div>;
+}).join('');
+}
+function render2DMarkers() {
+mapLayerGroup.clearLayers();
+// Marcador usuario
+L.circleMarker([state.userLocation.lat, state.userLocation.lon], {
+radius: 7, color: '#10b981', fillColor: '#10b981', fillOpacity: 0.9
+}).bindPopup(<b>${state.userLocation.label}</b>).addTo(mapLayerGroup);
+// Dibujar ruta parcial de socorro y punto de espera en 2D
+if (state.rescueRoute) {
+const r = state.rescueRoute;
+L.polyline([[r.fromLat, r.fromLon], [r.stagingLat, r.stagingLon], [r.targetLat, r.targetLon]], {
+color: '#f59e0b', weight: 2.5, dashArray: '6, 6'
+}).addTo(mapLayerGroup);
+L.circleMarker([r.stagingLat, r.stagingLon], {
+radius: 6, color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.9
+}).bindPopup(<b>Punto de Espera Seguro (Staging Area)</b><br>${r.recommendedUnit}).addTo(mapLayerGroup);
+}
+state.quakes.forEach((q, idx) => {
+L.circleMarker([q.lat, q.lon], {
+radius: Math.max(5, q.mag * 2),
+color: q.mag >= 5.0 ? '#ef4444' : '#22d3ee',
+fillOpacity: 0.7
+}).bindPopup(<b>M ${q.mag.toFixed(1)}</b> - ${q.place}).on('click', () => selectQuake(idx)).addTo(mapLayerGroup);
+});
+}
+function updateHudLabels() {
+const q = state.quakes[state.selectedQuakeIdx];
+document.getElementById('hudTitle').textContent = ESFERA ${state.dimensionLabel} (${state.spherePointsCount}) · SAR ${state.sarDomain};
+document.getElementById('hudSubtitle').textContent = q
+? ${q.place} · M ${q.mag.toFixed(1)} · Prof. ${q.depth.toFixed(1)} km
+: 'Sincronizando...';
+document.getElementById('hudSphereStats').textContent = Esfera: ${state.spherePointsCount} · País SAR: ${state.detectedCountry} (${state.sarDomain});
+}
+// Motor de renderizado 3D / 4D / 5D
+const canvas = document.getElementById('sphereCanvas');
+const ctx = canvas.getContext('2d');
+function project3D(x, y, z, radius, cx, cy, angleY, angleX = 0.28) {
+const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+const x1 = x * cosY - z * sinY;
+const z1 = z * cosY + x * sinY;
+const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+const y2 = y * cosX - z1 * sinX;
+const z2 = z1 * cosX + y * sinX;
+const scale = 600 / (600 + z2 * radius);
+return { sx: cx + x1 * radius * scale, sy: cy + y2 * radius * scale, zDepth: z2 };
+}
+function latLonToXYZ(lat, lon, lift = 1.0) {
+const phi = (90 - lat) * (Math.PI / 180);
+const theta = (lon + 180) * (Math.PI / 180);
+return {
+x: -lift * Math.sin(phi) * Math.cos(theta),
+y: lift * Math.cos(phi),
+z: lift * Math.sin(phi) * Math.sin(theta)
+};
+}
+function renderLoop() {
+if (state.viewMode === 'SPHERE') {
+const rect = canvas.parentElement.getBoundingClientRect();
+if (canvas.width !== rect.width || canvas.height !== rect.height) {
+canvas.width = rect.width;
+canvas.height = rect.height;
+}
+const w = canvas.width, h = canvas.height;
+const cx = w / 2, cy = h / 2 - 10;
+const radius = Math.min(w, h) * 0.34;
+ctx.fillStyle = '#04070e';
+ctx.fillRect(0, 0, w, h);
+if (state.autoRotate) state.rotAngle += 0.005;
+// Malla 1: DEM Geodésica
+if (state.mesh1Dem) {
+ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
+ctx.lineWidth = 1;
+for (let lat = -75; lat <= 75; lat += 15) {
+ctx.beginPath();
+for (let lon = -180; lon <= 180; lon += 10) {
+const p3 = latLonToXYZ(lat, lon, 1.0);
+const p2 = project3D(p3.x, p3.y, p3.z, radius, cx, cy, state.rotAngle);
+if (lon === -180) ctx.moveTo(p2.sx, p2.sy);
+else ctx.lineTo(p2.sx, p2.sy);
+}
+ctx.stroke();
+}
+}
+// Esfera 480 / 960 / 3001
+const baseColor = state.spherePointsCount === 3001
+? '139, 92, 246'
+: (state.spherePointsCount === 960 ? '16, 185, 129' : '56, 189, 248');
+for (let i = 0; i < currentSphereVertices.length; i++) {
+const v = currentSphereVertices[i];
+const p2 = project3D(v.x, v.y, v.z, radius, cx, cy, state.rotAngle);
+const alpha = p2.zDepth < 0 ? 0.55 : 0.12;
+ctx.fillStyle = rgba(${baseColor}, ${alpha});
+ctx.fillRect(p2.sx, p2.sy, state.spherePointsCount === 3001 ? 1.5 : 2, state.spherePointsCount === 3001 ? 1.5 : 2);
+}
+// Corredor de Socorro sobre la esfera (Usuario -> Punto Espera -> Epicentro)
+if (state.rescueRoute) {
+const r = state.rescueRoute;
+const u2 = project3D(...Object.values(latLonToXYZ(r.fromLat, r.fromLon, 1.04)), radius, cx, cy, state.rotAngle);
+const s2 = project3D(...Object.values(latLonToXYZ(r.stagingLat, r.stagingLon, 1.05)), radius, cx, cy, state.rotAngle);
+const t2 = project3D(...Object.values(latLonToXYZ(r.targetLat, r.targetLon, 1.06)), radius, cx, cy, state.rotAngle);
+ctx.strokeStyle = '#10b981';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(u2.sx, u2.sy);
+ctx.lineTo(s2.sx, s2.sy);
+ctx.lineTo(t2.sx, t2.sy);
+ctx.stroke();
+}
+// Sismos + Malla 2 (Inversa)
+const gain = Math.max(0.05, (100 - state.attenuation) / 100);
+state.quakes.forEach((q, idx) => {
+const pReal2 = project3D(...Object.values(latLonToXYZ(q.lat, q.lon, 1.0 + q.mag * 0.03)), radius, cx, cy, state.rotAngle);
+const pInv2 = project3D(...Object.values(latLonToXYZ(q.invLat, q.invLon, 1.02)), radius, cx, cy, state.rotAngle);
+if (state.mesh2Inverse) {
+ctx.strokeStyle = idx === state.selectedQuakeIdx
+? rgba(245, 158, 11, ${0.85 * gain})
+: rgba(139, 92, 246, ${0.2 * gain});
+ctx.beginPath();
+ctx.moveTo(pReal2.sx, pReal2.sy);
+ctx.lineTo(pInv2.sx, pInv2.sy);
+ctx.stroke();
+}
+const isSel = idx === state.selectedQuakeIdx;
+ctx.fillStyle = isSel ? '#f59e0b' : (q.mag >= 5.0 ? '#ef4444' : '#22d3ee');
+ctx.beginPath();
+ctx.arc(pReal2.sx, pReal2.sy, isSel ? 6 : Math.max(3, q.mag * 0.8), 0, Math.PI * 2);
+ctx.fill();
+});
+}
+requestAnimationFrame(renderLoop);
+}
+function exportDXF() {
+let dxf = "0\nSECTION\n2\nENTITIES\n";
+state.quakes.forEach(q => {
+dxf += 0\nPOINT\n8\nSISMOS_${state.dimensionLabel}\n10\n${q.lon}\n20\n${q.lat}\n30\n${-q.depth}\n;
+});
+dxf += "0\nENDSEC\n0\nEOF";
+downloadBlob(Hibrido_Sismico_${state.spherePointsCount}.dxf, dxf, 'application/dxf');
+}
+function exportKML() {
+const placemarks = state.quakes.map(q =>
+<Placemark><name>M ${q.mag.toFixed(1)} - ${q.place}</name><Point><coordinates>${q.lon},${q.lat},${-q.depth * 1000}</coordinates></Point></Placemark>
+).join('\n');
+const kml = <?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://opengis.net"><Document>${placemarks}</Document></kml>;
+downloadBlob(Hibrido_Sismico_${state.spherePointsCount}.kml, kml, 'application/vnd.google-earth.kml+xml');
+}
+function exportFull5DJson() {
+const data = {
+esferaActiva: ${state.dimensionLabel} (${state.spherePointsCount}),
+espectroSAR: { pais: state.detectedCountry, dominio: state.sarDomain, frecuenciaHz: state.freqHz },
+corredorSocorro: state.rescueRoute,
+noticiasSincronizadas: state.newsItems,
+kernelPulse: state.kernelPulse,
+sismos: state.quakes
+};
+downloadBlob(Paquete_Socorro_SAR_5D_${Date.now()}.json, JSON.stringify(data, null, 2), 'application/json');
+}
+function downloadBlob(name, content, type) {
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([content], { type }));
+a.download = name;
+a.click();
+}
+// Sincronización automática al ingresar a la aplicación
+detectUserLocationOnEntry();
+updateSarSpectrum();
+syncAllData();
+toggleAutoSync(true);
+requestAnimationFrame(renderLoop);
+
+
+
+### Cómo funciona la sincronización al entrar:
+1.  **Al abrir la aplicación:** Se ejecuta automáticamente `detectUserLocationOnEntry()` + `syncAllData()`, cargando los sismos más recientes, el boletín de noticias en vivo y activando la actualización continua cada 60 segundos (`Auto-sync 60s`).
+2.  **Espectro SAR Automático (`TIERRA` / `AGUA` / `AIRE`):** Al hacer clic en cualquier sismo de la lista derecha, el sistema detecta el país, ajusta el espectro SAR según si el evento requiere despliegue terrestre, marítimo o aéreo, y traza el **corredor de socorro y punto de espera seguro** tanto en el mapa 2D como sobre las esferas **3D (480)**, **4D (960)** y **5D (3001)**.
+
+<FollowUp>
+Si deseas afinar algún último detalle, dime:
+* Si quieres añadir **notificaciones visuales o sonoras** dentro de la interfaz cuando llegue un sismo nuevo en la actualización automática
+* Si ya estás listo para **copiar y publicar** esta versión en Google AI Studio
+</FollowUp>

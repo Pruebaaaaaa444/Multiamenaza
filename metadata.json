@@ -1,0 +1,6 @@
+{
+  "name": "Observatorio Hydron 5D",
+  "description": "Simulador conceptual y dashboard de telemetría geológica, espectro regional, prisma vectorial 5D e inspector lógico local.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
