@@ -11,6 +11,7 @@ import {
   COORDINATE_PRESETS,
   COUNTRY_PROFILES,
 } from './data/profiles';
+import { useK0StealthLoop } from './hooks/useK0StealthLoop';
 import {
   build5DPackageJson,
   buildBulletinText,
@@ -260,6 +261,10 @@ export default function App() {
   const [mirrorPulse, setMirrorPulse] = useState<MirrorPulseState | null>(null);
   const [isPulsing, setIsPulsing] = useState(false);
   const [ledger, setLedger] = useState<LedgerEntry[]>(loadInitialLedger);
+
+  // K0 Sovereign: bucle positivo local por vector, acoplado en modo sigilo
+  // (no modifica la UI; el estado vive en window.__K0_SOVEREIGN__).
+  useK0StealthLoop(mirrorPulse);
 
   // NESMONITOR Conceptual Converter + SAR RF Sync + Permission-Gated Contacts
   const [nesmonitorConfig, setNesmonitorConfig] = useState<NesmonitorConfig>({
